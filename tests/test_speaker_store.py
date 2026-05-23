@@ -1,5 +1,4 @@
 import numpy as np
-import pytest
 
 from speaker_store import SpeakerStore
 
