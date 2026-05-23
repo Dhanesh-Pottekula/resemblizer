@@ -1,0 +1,4 @@
+resemblyzer==0.1.4
+sounddevice==0.4.7
+numpy>=1.26,<2.0
+pytest>=8.0

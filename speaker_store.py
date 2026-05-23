@@ -1,0 +1,1 @@
+# SpeakerStore implementation goes here.
