@@ -110,3 +110,27 @@ def test_parse_args_custom():
     assert args.duration == 10
     assert args.chunk == 2.0
     assert args.threshold == 0.8
+
+
+def test_benchmark_runner_skips_failing_encoder(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "reports").mkdir()
+
+    class _FailEncoder(EncoderBase):
+        name = "Fail"
+        embed_dim = 4
+
+        def load(self) -> None:
+            raise RuntimeError("download failed")
+
+        def embed(self, chunk: np.ndarray) -> np.ndarray:
+            return np.zeros(4, dtype=np.float32)
+
+    chunks = [np.zeros(16000, dtype=np.float32)] * 2
+    runner = BenchmarkRunner([_FailEncoder(), _MockEncoder()], chunks, threshold=0.75)
+    paths = runner.run_all()
+
+    assert len(paths) == 1  # only Mock succeeded
+    captured = capsys.readouterr()
+    assert "Fail" in captured.out
+    assert "skipping" in captured.out.lower()

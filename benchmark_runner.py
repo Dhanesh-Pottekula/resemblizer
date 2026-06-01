@@ -22,7 +22,13 @@ class BenchmarkRunner:
         Path("reports").mkdir(exist_ok=True)
 
     def run_all(self) -> list[str]:
-        return [self._run_one(enc) for enc in self.encoders]
+        paths = []
+        for enc in self.encoders:
+            try:
+                paths.append(self._run_one(enc))
+            except Exception as exc:
+                print(f"[{enc.name}] load failed — skipping. ({exc})", flush=True)
+        return paths
 
     def _run_one(self, encoder: EncoderBase) -> str:
         print(f"\n[{encoder.name}] loading...", flush=True)
