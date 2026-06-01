@@ -62,3 +62,34 @@ def test_resnet_embed_shape():
     emb = enc.embed(np.zeros(16000, dtype=np.float32))
     assert emb.shape == (256,)
     assert emb.dtype == np.float32
+
+
+from benchmark_runner import BenchmarkRunner
+
+
+class _MockEncoder(EncoderBase):
+    name = "Mock"
+    embed_dim = 4
+
+    def load(self) -> None:
+        pass
+
+    def embed(self, chunk: np.ndarray) -> np.ndarray:
+        return np.zeros(4, dtype=np.float32)
+
+
+def test_benchmark_runner_writes_report(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "reports").mkdir()
+
+    chunks = [np.zeros(16000, dtype=np.float32)] * 3
+    runner = BenchmarkRunner([_MockEncoder()], chunks, threshold=0.75)
+    paths = runner.run_all()
+
+    assert len(paths) == 1
+    text = (tmp_path / paths[0]).read_text()
+    assert "## Model Load" in text
+    assert "## Inference Latency" in text
+    assert "## CPU Usage" in text
+    assert "## Speaker Timeline" in text
+    assert "## Speakers Registered" in text
