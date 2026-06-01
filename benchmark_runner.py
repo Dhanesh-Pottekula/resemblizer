@@ -47,7 +47,7 @@ class BenchmarkRunner:
         latencies: list[float] = []
         cpu_samples: list[float] = []
         timeline: list[tuple[int, str, float, bool]] = []
-        store = SpeakerStore(threshold=self.threshold)
+        store = SpeakerStore(threshold=encoder.threshold)
 
         proc.cpu_percent(interval=None)  # reset CPU counter
 
@@ -80,7 +80,7 @@ class BenchmarkRunner:
         lines = [
             f"# {encoder.name} — Benchmark Report",
             "",
-            f"**Date:** {date.today()}  **Chunks:** {len(latencies)}  **Embedding dim:** {encoder.embed_dim}",
+            f"**Date:** {date.today()}  **Chunks:** {len(latencies)}  **Embedding dim:** {encoder.embed_dim}  **Threshold:** {encoder.threshold}",
             "",
             "## Model Load",
             "| Metric | Value |",

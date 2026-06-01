@@ -8,6 +8,7 @@ from encoder_base import EncoderBase
 class XVectorEncoder(EncoderBase):
     name = "X-vector"
     embed_dim = 512
+    threshold = 0.65
 
     def load(self) -> None:
         self._clf = EncoderClassifier.from_hparams(

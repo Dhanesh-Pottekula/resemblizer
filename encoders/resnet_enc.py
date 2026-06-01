@@ -8,6 +8,7 @@ from encoder_base import EncoderBase
 class ResNetEncoder(EncoderBase):
     name = "ResNet"
     embed_dim = 256
+    threshold = 0.25
 
     def load(self) -> None:
         self._clf = EncoderClassifier.from_hparams(

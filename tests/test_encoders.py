@@ -70,6 +70,7 @@ from benchmark_runner import BenchmarkRunner
 class _MockEncoder(EncoderBase):
     name = "Mock"
     embed_dim = 4
+    threshold = 0.75
 
     def load(self) -> None:
         pass

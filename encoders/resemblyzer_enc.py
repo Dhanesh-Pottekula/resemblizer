@@ -7,6 +7,7 @@ from encoder_base import EncoderBase
 class ResemblyzerEncoder(EncoderBase):
     name = "Resemblyzer GE2E"
     embed_dim = 256
+    threshold = 0.75
 
     def load(self) -> None:
         self._encoder = VoiceEncoder()

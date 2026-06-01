@@ -8,6 +8,7 @@ from encoder_base import EncoderBase
 class EcapaEncoder(EncoderBase):
     name = "ECAPA-TDNN"
     embed_dim = 192
+    threshold = 0.25
 
     def load(self) -> None:
         self._clf = EncoderClassifier.from_hparams(
