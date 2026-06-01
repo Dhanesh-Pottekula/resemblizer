@@ -35,7 +35,10 @@ def test_similar_embedding_matches_existing_speaker():
     assert label == "Speaker A"
     assert was_new is False
     assert score >= 0.75
-    assert len(store.speakers["Speaker A"]) == 2  # new embedding appended
+    # Near-identical embedding (cos > merge_threshold) merges into the existing
+    # cluster via running mean — no new cluster is added.
+    assert len(store.speakers["Speaker A"]) == 1
+    assert store.speakers["Speaker A"][0].count == 2
 
 
 def test_dissimilar_embedding_registers_new_speaker():
@@ -48,6 +51,28 @@ def test_dissimilar_embedding_registers_new_speaker():
     assert was_new is True
     assert score < 0.75
     assert set(store.speakers.keys()) == {"Speaker A", "Speaker B"}
+
+
+def test_medium_similarity_adds_new_cluster_on_same_speaker():
+    store = SpeakerStore(threshold=0.75, merge_threshold=0.95)
+    e1 = _emb(1)
+    store.match_or_register(e1)
+
+    # Construct e_mid with cos(e1, e_mid) ≈ 0.85 — same speaker, new mode.
+    rng = np.random.default_rng(42)
+    orth = rng.standard_normal(256).astype(np.float32)
+    orth -= orth.dot(e1) * e1
+    orth = orth / np.linalg.norm(orth)
+    alpha = 0.85
+    e_mid = (alpha * e1 + np.sqrt(1 - alpha**2) * orth).astype(np.float32)
+
+    label, score, was_new = store.match_or_register(e_mid)
+    assert label == "Speaker A"
+    assert was_new is False
+    assert 0.75 <= score < 0.95
+    assert len(store.speakers["Speaker A"]) == 2  # new cluster added on same speaker
+    assert store.speakers["Speaker A"][0].count == 1
+    assert store.speakers["Speaker A"][1].count == 1
 
 
 def test_labels_advance_alphabetically():
