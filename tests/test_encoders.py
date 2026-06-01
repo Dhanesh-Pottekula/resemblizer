@@ -34,3 +34,17 @@ def test_ecapa_embed_shape():
     emb = enc.embed(np.zeros(16000, dtype=np.float32))
     assert emb.shape == (192,)
     assert emb.dtype == np.float32
+
+
+from encoders.xvector_enc import XVectorEncoder
+
+
+def test_xvector_embed_shape():
+    enc = XVectorEncoder()
+    mock_clf = MagicMock()
+    mock_clf.encode_batch.return_value = torch.zeros(1, 512)
+    with patch("encoders.xvector_enc.EncoderClassifier.from_hparams", return_value=mock_clf):
+        enc.load()
+    emb = enc.embed(np.zeros(16000, dtype=np.float32))
+    assert emb.shape == (512,)
+    assert emb.dtype == np.float32
