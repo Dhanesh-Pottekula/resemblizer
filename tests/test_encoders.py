@@ -18,3 +18,19 @@ def test_resemblyzer_embed_shape():
     emb = enc.embed(chunk)
     assert emb.shape == (256,)
     assert emb.dtype == np.float32
+
+
+import torch
+from unittest.mock import MagicMock, patch
+from encoders.ecapa_enc import EcapaEncoder
+
+
+def test_ecapa_embed_shape():
+    enc = EcapaEncoder()
+    mock_clf = MagicMock()
+    mock_clf.encode_batch.return_value = torch.zeros(1, 192)
+    with patch("encoders.ecapa_enc.EncoderClassifier.from_hparams", return_value=mock_clf):
+        enc.load()
+    emb = enc.embed(np.zeros(16000, dtype=np.float32))
+    assert emb.shape == (192,)
+    assert emb.dtype == np.float32
