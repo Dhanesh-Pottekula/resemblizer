@@ -93,3 +93,20 @@ def test_benchmark_runner_writes_report(tmp_path, monkeypatch):
     assert "## CPU Usage" in text
     assert "## Speaker Timeline" in text
     assert "## Speakers Registered" in text
+
+
+from benchmark import parse_args
+
+
+def test_parse_args_defaults():
+    args = parse_args([])
+    assert args.duration == 30
+    assert args.chunk == 1.0
+    assert args.threshold == 0.75
+
+
+def test_parse_args_custom():
+    args = parse_args(["--duration", "10", "--chunk", "2.0", "--threshold", "0.8"])
+    assert args.duration == 10
+    assert args.chunk == 2.0
+    assert args.threshold == 0.8
