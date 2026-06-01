@@ -55,8 +55,12 @@ def main(argv: list[str] | None = None) -> int:
         ResNetEncoder(),
     ]
 
-    runner = BenchmarkRunner(encoders, chunks, threshold=args.threshold)
+    runner = BenchmarkRunner(encoders, chunks, threshold=args.threshold, chunk_duration=args.chunk)
     paths = runner.run_all()
+
+    if not paths:
+        print("All encoders failed — no reports written.", file=sys.stderr)
+        return 1
 
     print("\nReports written:")
     for p in paths:

@@ -15,10 +15,12 @@ class BenchmarkRunner:
         encoders: list[EncoderBase],
         chunks: list[np.ndarray],
         threshold: float = 0.75,
+        chunk_duration: float = 1.0,
     ):
         self.encoders = encoders
         self.chunks = chunks
         self.threshold = threshold
+        self.chunk_duration = chunk_duration
         Path("reports").mkdir(exist_ok=True)
 
     def run_all(self) -> list[str]:
@@ -27,7 +29,7 @@ class BenchmarkRunner:
             try:
                 paths.append(self._run_one(enc))
             except Exception as exc:
-                print(f"[{enc.name}] load failed — skipping. ({exc})", flush=True)
+                print(f"[{enc.name}] benchmark failed — skipping. ({exc})", flush=True)
         return paths
 
     def _run_one(self, encoder: EncoderBase) -> str:
@@ -108,7 +110,8 @@ class BenchmarkRunner:
 
         for i, label, score, was_new in timeline:
             sim = "—" if score == 0.0 else f"{score:.2f}"
-            lines.append(f"| t={i}s | {label} | {sim} | {'yes' if was_new else 'no'} |")
+            elapsed = i * self.chunk_duration
+            lines.append(f"| t={elapsed:.1f}s | {label} | {sim} | {'yes' if was_new else 'no'} |")
 
         lines += [
             "",
